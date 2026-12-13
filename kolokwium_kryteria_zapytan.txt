@@ -1,0 +1,4 @@
+* nie można select w select
+* nie można dwóch zapytan które sklejają tabele i tworza wynik tylko ma być jedno zapytanie 
+
+chodzi o używanie rollup , cube , set cos 

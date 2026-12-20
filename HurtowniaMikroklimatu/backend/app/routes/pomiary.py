@@ -13,12 +13,75 @@ def pobierz_pomiary():
     strona = request.args.get("strona", 1, type=int)
     limit = request.args.get("limit", 50, type=int)
 
-    # sprawdzenie poprawnosci parametrow
+    # sprawdzenie poprawnosci stronicowania
     if strona < 1 or limit < 1 or limit > 500:
         return jsonify({"blad": "Nieprawidlowe parametry stronicowania"}), 400
 
     # obliczenie liczby pomijanych rekordow
     offset = (strona - 1) * limit
+
+    # lista warunkow filtrowania
+    warunki = []
+
+    # lista wartosci przekazywanych do zapytania sql
+    parametry = []
+
+    # powiazanie parametrow url z kolumnami bazy danych
+    filtry = {
+        "rok": ("c.ROK", int),
+        "kwartal": ("c.KWARTAL", int),
+        "miesiac": ("c.MIESIAC", int),
+        "dzien": ("c.DZIEN", int),
+        "godzina": ("c.GODZINA", int),
+        "pora_dnia": ("c.PORA_DNIA", str),
+        "id_czujnika": ("p.ID_CZUJNIKA", int),
+        "id_strefy": ("p.ID_STREFY", int),
+        "id_obiektu": ("s.ID_OBIEKTU", int),
+        "id_rosliny": ("s.ID_ROSLINY", int),
+        "typ_obiektu": ("o.TYP_OBIEKTU", str),
+        "wojewodztwo": ("o.WOJEWODZTWO", str)
+    }
+
+    # przejscie przez wszystkie dostepne filtry
+    for nazwa, (kolumna, typ) in filtry.items():
+
+        # sprawdzenie czy filtr zostal przekazany
+        if nazwa in request.args:
+
+            # pobranie i konwersja wartosci filtra
+            wartosc = request.args.get(nazwa, type=typ)
+
+            # sprawdzenie poprawnosci typu wartosci
+            if wartosc is None:
+                return jsonify({"blad": f"Nieprawidlowy filtr: {nazwa}"}), 400
+
+            # dodanie warunku do zapytania sql
+            warunki.append(f"{kolumna} = %s")
+
+            # dodanie wartosci parametru
+            parametry.append(wartosc)
+
+    # utworzenie klauzuli where
+    where = ""
+
+    # polaczenie warunkow operatorem and
+    if warunki:
+        where = "WHERE " + " AND ".join(warunki)
+
+    # wspolna czesc zapytan laczaca tabele
+    tabele = """
+        FROM POMIAR_SRODOWISKOWY p
+        JOIN CZAS c
+            ON p.ID_CZASU = c.ID_CZASU
+        JOIN CZUJNIK cz
+            ON p.ID_CZUJNIKA = cz.ID_CZUJNIKA
+        JOIN STREFA_UPRAWY s
+            ON p.ID_STREFY = s.ID_STREFY
+        JOIN OBIEKT_POMIAROWY o
+            ON s.ID_OBIEKTU = o.ID_OBIEKTU
+        JOIN ROSLINA r
+            ON s.ID_ROSLINY = r.ID_ROSLINY
+    """
 
     # nawiazanie polaczenia z baza danych
     with polacz_z_baza() as polaczenie:
@@ -26,8 +89,8 @@ def pobierz_pomiary():
         # utworzenie kursora do wykonywania zapytan sql
         with polaczenie.cursor() as kursor:
 
-            # pobranie pomiarow wraz z danymi tabel wymiarow
-            kursor.execute("""
+            # pobranie przefiltrowanych pomiarow
+            kursor.execute(f"""
                 SELECT
                     p.*,
                     c.PELNA_DATA,
@@ -37,37 +100,30 @@ def pobierz_pomiary():
                     s.NUMER_NAWY,
                     o.NAZWA_KOMPLEKSU,
                     o.MIASTO,
+                    o.WOJEWODZTWO,
                     o.TYP_OBIEKTU,
                     r.GATUNEK,
                     r.ODMIANA
-                FROM POMIAR_SRODOWISKOWY p
-                JOIN CZAS c
-                    ON p.ID_CZASU = c.ID_CZASU
-                JOIN CZUJNIK cz
-                    ON p.ID_CZUJNIKA = cz.ID_CZUJNIKA
-                JOIN STREFA_UPRAWY s
-                    ON p.ID_STREFY = s.ID_STREFY
-                JOIN OBIEKT_POMIAROWY o
-                    ON s.ID_OBIEKTU = o.ID_OBIEKTU
-                JOIN ROSLINA r
-                    ON s.ID_ROSLINY = r.ID_ROSLINY
+                {tabele}
+                {where}
                 ORDER BY p.ID_POMIARU
                 LIMIT %s OFFSET %s
-            """, (limit, offset))
+            """, parametry + [limit, offset])
 
             # pobranie rekordow aktualnej strony
             pomiary = kursor.fetchall()
 
-            # pobranie calkowitej liczby pomiarow
-            kursor.execute("""
+            # zliczenie wszystkich rekordow spelniajacych warunki
+            kursor.execute(f"""
                 SELECT COUNT(*) AS liczba_rekordow
-                FROM POMIAR_SRODOWISKOWY
-            """)
+                {tabele}
+                {where}
+            """, parametry)
 
-            # zapis liczby wszystkich rekordow
+            # zapis liczby przefiltrowanych rekordow
             liczba_rekordow = kursor.fetchone()["liczba_rekordow"]
 
-    # obliczenie calkowitej liczby stron
+    # obliczenie liczby dostepnych stron
     liczba_stron = (liczba_rekordow + limit - 1) // limit
 
     # zwrocenie pomiarow i informacji o stronicowaniu

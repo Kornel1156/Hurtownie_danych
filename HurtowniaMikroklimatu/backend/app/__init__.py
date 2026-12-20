@@ -14,6 +14,8 @@ from .routes.strefy import strefy_bp
 from .routes.czas import czas_bp
 # import grupy endpointow dotyczacych pomiarow
 from .routes.pomiary import pomiary_bp
+# import grupy endpointow analitycznych
+from .routes.analizy import analizy_bp
 
 
 # utworzenie aplikacji flask
@@ -34,6 +36,8 @@ def utworz_aplikacje():
     app.register_blueprint(czas_bp, url_prefix="/api")
     # rejestracja endpointow dotyczacych pomiarow
     app.register_blueprint(pomiary_bp, url_prefix="/api")
+    # rejestracja endpointow analitycznych
+    app.register_blueprint(analizy_bp, url_prefix="/api")
 
     # testowy endpoint
     @app.route("/", methods=["GET"])

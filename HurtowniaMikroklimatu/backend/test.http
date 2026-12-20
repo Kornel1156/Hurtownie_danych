@@ -58,17 +58,189 @@
 #GET http://localhost:5000/api/strefy
 
 ###
+#
+#GET http://localhost:5000/api/pomiary
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?strona=2&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?strona=1&limit=100
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?strona=0&limit=50
 
-GET http://localhost:5000/api/pomiary
+
+#GET http://localhost:5000/api/pomiary?rok=2024&miesiac=8&typ_obiektu=GRUNT_ROLNY&pora_dnia=DZIE%C5%83&limit=10
+
+###
+#
+#GET http://localhost:5000/api/pomiary?rok=2025&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?typ_obiektu=SZKLARNIA&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?id_czujnika=1&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&typ_obiektu=SZKLARNIA&limit=10
+#
+####
+#
+#GET http://localhost:5000/api/pomiary?rok=abc
+
+###
+#
+#GET http://localhost:5000/api/analizy/typy-obiektow
+#
+####
+#
+#GET http://localhost:5000/api/analizy/typy-obiektow?rok=2024
+#
+####
+#
+#GET http://localhost:5000/api/analizy/typy-obiektow?rok=2025
+#
+####
+#
+#GET http://localhost:5000/api/analizy/typy-obiektow?rok=abc
+
+###
+#
+#GET http://localhost:5000/api/analizy/rollup
+#
+####
+#
+#GET http://localhost:5000/api/analizy/rollup?rok=2024
+#
+####
+#
+#GET http://localhost:5000/api/analizy/rollup?typ_obiektu=SZKLARNIA
+#
+####
+#
+#GET http://localhost:5000/api/analizy/rollup?rok=2025&typ_obiektu=GRUNT_ROLNY
+#
+####
+#
+#GET http://localhost:5000/api/analizy/rollup?typ_obiektu=TEST
+
 
 ###
 
-GET http://localhost:5000/api/pomiary?strona=2&limit=10
+#GET http://localhost:5000/api/analizy/slice?gatunek=Pomidor
+#
+####
+#
+#GET http://localhost:5000/api/analizy/slice?gatunek=Ogórek
+#
+####
+#
+#GET http://localhost:5000/api/analizy/slice?gatunek=Sosna
+#
+####
+#
+#GET http://localhost:5000/api/analizy/slice?gatunek=Ziemniak
+#
+####
+#
+#GET http://localhost:5000/api/analizy/slice?gatunek=TEST
+#
+####
+#
+#GET http://localhost:5000/api/analizy/slice
+
+#
+#
+####
+#
+#GET http://localhost:5000/api/analizy/dice?rok=2025&typ_obiektu=SZKLARNIA
+#
+####
+#
+#GET http://localhost:5000/api/analizy/dice?rok=2025&miesiac_od=6&miesiac_do=8&gatunek=Pomidor
+#
+####
+#
+#GET http://localhost:5000/api/analizy/dice?typ_obiektu=SZKLARNIA&temperatura_od=20&temperatura_do=30
+#
+####
+#
+#GET http://localhost:5000/api/analizy/dice?rok=2024&typ_obiektu=GRUNT_ROLNY&wojewodztwo=podkarpackie
+#
+####
+#
+#GET http://localhost:5000/api/analizy/dice?rok=abc
+
 
 ###
 
-GET http://localhost:5000/api/pomiary?strona=1&limit=100
+#GET http://localhost:5000/api/analizy/pivot
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?rok=2025
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?rok=2024&miara=wilgotnosc_powietrza
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=co2
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=azot
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?miara=test
+#
+####
+#
+#GET http://localhost:5000/api/analizy/pivot?rok=abc
+
 
 ###
 
-GET http://localhost:5000/api/pomiary?strona=0&limit=50
+GET http://localhost:5000/api/analizy/optimum
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?rok=2025&miara=temperatura&tolerancja=2
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?miara=ph&tolerancja=0.5
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?miara=co2&tolerancja=100
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?wymiary=gatunek,miesiac&rok=2025
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?wymiary=typ_obiektu,wojewodztwo
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?wymiary=test
+
+###
+
+GET http://localhost:5000/api/analizy/optimum?tolerancja=-2

@@ -1,0 +1,74 @@
+#POST http://localhost:5000/api/czujniki
+#Content-Type: application/json
+#
+#{
+#    "kod_seryjny": "SN-TEST-001",
+#    "model": "RAK3172",
+#    "producent": "RAKwireless",
+#    "typ_czujnika": "WIELOPARAMETROWY",
+#    "data_kalibracji": "2026-12-20"
+#}
+
+
+####
+#
+#PUT http://localhost:5000/api/czujniki/101
+#Content-Type: application/json
+#
+#{
+#    "kod_seryjny": "SN-TEST-001",
+#    "model": "RAK3172-T",
+#    "producent": "RAKwireless",
+#    "typ_czujnika": "WIELOPARAMETROWY",
+#    "data_kalibracji": "2026-12-20"
+#}
+
+
+####
+#
+#DELETE http://localhost:5000/api/czujniki/101
+#
+####
+#
+#DELETE http://localhost:5000/api/czujniki/1
+#
+####
+#
+#DELETE http://localhost:5000/api/czujniki/999
+
+
+####
+#
+#GET http://localhost:5000/api/obiekty
+#
+####
+#
+#GET http://localhost:5000/api/obiekty/1
+#
+####
+#
+#GET http://localhost:5000/api/obiekty/999
+
+###
+
+#GET http://localhost:5000/api/rosliny
+
+###
+
+#GET http://localhost:5000/api/strefy
+
+###
+
+GET http://localhost:5000/api/pomiary
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=2&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=1&limit=100
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=0&limit=50

@@ -1,7 +1,23 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
-// https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-})
+
+    // obsluga aplikacji react
+    plugins: [react()],
+
+    // konfiguracja serwera deweloperskiego
+    server: {
+
+        // dostep do serwera spoza kontenera
+        host: "0.0.0.0",
+
+        // ustawienie portu aplikacji
+        port: 5173,
+
+        // automatyczne wykrywanie zmian w plikach
+        watch: {
+            usePolling: true
+        }
+    }
+});

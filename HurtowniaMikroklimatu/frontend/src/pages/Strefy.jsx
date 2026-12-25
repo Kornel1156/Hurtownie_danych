@@ -1,10 +1,4 @@
-import { Typography } from "@mui/material";
-
-// widok stref uprawy
+// tytul wyswietla uklad glowny
 export default function Strefy() {
-    return (
-        <Typography variant="h5">
-            Strefy uprawy
-        </Typography>
-    );
+    return null;
 }

@@ -1,10 +1,5 @@
-import { Typography } from "@mui/material";
 
-// widok obiektow pomiarowych
+// tytul wyswietla uklad glowny
 export default function Obiekty() {
-    return (
-        <Typography variant="h5">
-            Obiekty pomiarowe
-        </Typography>
-    );
+    return null;
 }

@@ -17,6 +17,18 @@ def pobierz_pomiary():
     if strona < 1 or limit < 1 or limit > 500:
         return jsonify({"blad": "Nieprawidlowe parametry stronicowania"}), 400
 
+    # dopuszczamy tylko znane sposoby sortowania
+    sortowanie = request.args.get("sortowanie", "id")
+    kolejnosci = {
+        "id": "p.ID_POMIARU ASC",
+        "najnowsze": "c.PELNA_DATA DESC, c.GODZINA DESC, p.ID_POMIARU DESC"
+    }
+    if sortowanie not in kolejnosci:
+        return jsonify({"blad": "Nieprawidłowy sposób sortowania"}), 400
+
+    # przy tej samej dacie i godzinie identyfikator ustala stala kolejnosc
+    kolejnosc = kolejnosci[sortowanie]
+
     # obliczenie liczby pomijanych rekordow
     offset = (strona - 1) * limit
 
@@ -106,17 +118,18 @@ def pobierz_pomiary():
                     r.ODMIANA
                 {tabele}
                 {where}
-                ORDER BY p.ID_POMIARU
+                ORDER BY {kolejnosc}
                 LIMIT %s OFFSET %s
             """, parametry + [limit, offset])
 
             # pobranie rekordow aktualnej strony
             pomiary = kursor.fetchall()
 
-            # zliczenie wszystkich rekordow spelniajacych warunki
+            # bez filtrowania wystarczy policzyc rekordy w tabeli faktow
+            zrodlo = tabele if warunki else "FROM POMIAR_SRODOWISKOWY p"
             kursor.execute(f"""
                 SELECT COUNT(*) AS liczba_rekordow
-                {tabele}
+                {zrodlo}
                 {where}
             """, parametry)
 

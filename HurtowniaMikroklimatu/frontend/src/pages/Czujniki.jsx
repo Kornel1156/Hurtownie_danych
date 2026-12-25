@@ -1,10 +1,5 @@
-import { Typography } from "@mui/material";
-
 // widok czujnikow
+// tytul wyswietla uklad glowny
 export default function Czujniki() {
-    return (
-        <Typography variant="h5">
-            Czujniki
-        </Typography>
-    );
+    return null;
 }

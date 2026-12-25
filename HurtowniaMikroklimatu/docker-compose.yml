@@ -1,19 +1,25 @@
 services:
+
+  # serwis bazy danych postgresql
   postgres:
     image: postgres:18.7
     restart: unless-stopped
 
+    # konfiguracja bazy danych
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
 
+    # mapowanie portu bazy danych
     ports:
       - "5432:5432"
 
+    # trwale przechowywanie danych
     volumes:
       - postgres_data:/var/lib/postgresql
 
+    # sprawdzanie gotowosci bazy danych
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -21,5 +27,49 @@ services:
       retries: 5
       start_period: 10s
 
+  # serwis backendu flask
+  backend:
+    build: ./backend
+
+    # mapowanie portu backendu
+    ports:
+      - "5000:5000"
+
+    # udostepnienie lokalnego kodu w kontenerze
+    volumes:
+      - ./backend:/app
+
+    # konfiguracja polaczenia z baza danych
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    # oczekiwanie na gotowosc bazy danych
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # serwis frontendu react
+  frontend:
+
+    # budowanie obrazu na podstawie dockerfile
+    build: ./frontend
+
+    # mapowanie portu serwera vite
+    ports:
+      - "5173:5173"
+
+    # udostepnienie kodu z komputera w kontenerze
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+    # konfiguracja adresu backendu
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+
+# deklaracja nazwanego wolumenu bazy danych
 volumes:
   postgres_data:

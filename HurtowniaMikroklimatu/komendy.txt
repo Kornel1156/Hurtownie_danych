@@ -5,33 +5,38 @@ cd ~/Desktop/Hurtownie_Danych/HurtowniaMikroklimatu
 1.aktywacja srodowsika .vnev
 source .venv/Scripts/activate
 
-2. towrzenie obrazów i uruchamianie kontenerow
-docker compose up -d postgres
-
+2. Uruchamia istniejące, zatrzymane kontenery
+docker compose start
 
 KONIEC
-1. dezaktywacja srodowiska
-deactivate
 
-2. zatrzymanie i usuniecie kontenerow oraz sieci ale dane sa bezpieczne w volumes
+1. zatrzymanie i usuniecie kontenerow oraz sieci ale dane sa bezpieczne w volumes
 docker compose down
 
-
-
+2. dezaktywacja srodowiska
+deactivate
 
 
 DOCKER
 
-1. uruchomic dockera
+1. jednorazowo budowanie obrazów serwisow lub przebudowa postgre , forntend - react oraz uruhcomienie
+konrenerow po mianach w przepisie na obrazy
+docker compose up -d --build
 
-2. uruchamia tworzy obraz i uruchamia kontenery postgresql w tle
-docker compose up -d postgres
+2.  Tworzy, aktualizuje i uruchamia kontenery
+docker compose up -d
 
 3.pokazuje info i sprawdza konenery konkretnego projektu
 docker compose ps
 
+4. usuwanie kontenerow jak jest problem ze stanem kontnerow
+docker compose down
 
+5. usuwanie starych obrazow których nie korzysta zaden kontner
+docker image prune -a
 
+6.wysiwtla liste aktualnie uruchomionych kontnerow
+docker compose ps
 
 
 inne .

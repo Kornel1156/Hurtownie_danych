@@ -1,51 +1,64 @@
-import { useState, useEffect } from "react";
-import klient from "./api/klient";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+
+import UkladGlowny from "./layouts/UkladGlowny";
+
+import Pulpit from "./pages/Pulpit";
+import Pomiary from "./pages/Pomiary";
+import Czujniki from "./pages/Czujniki";
+import Obiekty from "./pages/Obiekty";
+import Strefy from "./pages/Strefy";
+import Rosliny from "./pages/Rosliny";
+import Analizy from "./pages/Analizy";
+import Raporty from "./pages/Raporty";
+import Metabase from "./pages/Metabase";
 
 // glowny komponent aplikacji
-function App() {
-
-    // przechowywanie danych otrzymanych z backendu
-    const [dane, ustawDane] = useState(null);
-
-    // przechowywanie komunikatu bledu
-    const [blad, ustawBlad] = useState(null);
-
-    // wykonanie zapytania po zamontowaniu komponentu
-    useEffect(() => {
-
-        // wyslanie zapytania do backendu
-        klient.get("/test")
-
-            // zapisanie otrzymanych danych
-            .then(odpowiedz => {
-                ustawDane(odpowiedz.data);
-            })
-
-            // obsluga bledu polaczenia
-            .catch(() => {
-                ustawBlad("Nie udalo sie polaczyc z backendem");
-            });
-
-    }, []);
-
-    // wyswietlenie interfejsu
+export default function App() {
     return (
-        <div>
-            <h1>Hurtownia Mikroklimatu</h1>
 
-            {blad && <p>{blad}</p>}
+        // obsluga nawigacji za pomoca adresow url
+        <BrowserRouter>
 
-            {!dane && !blad && <p>Łączenie z backendem...</p>}
+            {/* konfiguracja dostepnych sciezek */}
+            <Routes>
 
-            {dane && (
-                <div>
-                    <p>Połączenie działa poprawnie</p>
-                    <p>Baza danych: {dane.baza}</p>
-                    <p>Użytkownik: {dane.uzytkownik}</p>
-                </div>
-            )}
-        </div>
+                {/* wspolny uklad wszystkich podstron */}
+                <Route path="/" element={<UkladGlowny />}>
+
+                    {/* domyslny widok aplikacji */}
+                    <Route index element={<Pulpit />} />
+
+                    {/* widok pomiarow */}
+                    <Route path="pomiary" element={<Pomiary />} />
+
+                    {/* widok czujnikow */}
+                    <Route path="czujniki" element={<Czujniki />} />
+
+                    {/* widok obiektow */}
+                    <Route path="obiekty" element={<Obiekty />} />
+
+                    {/* widok stref uprawy */}
+                    <Route path="strefy" element={<Strefy />} />
+
+                    {/* widok roslin */}
+                    <Route path="rosliny" element={<Rosliny />} />
+
+                    {/* widok analiz olap */}
+                    <Route path="analizy" element={<Analizy />} />
+
+                    {/* widok raportow */}
+                    <Route path="raporty" element={<Raporty />} />
+
+                    {/* widok metabase */}
+                    <Route path="metabase" element={<Metabase />} />
+
+                    {/* przekierowanie nieznanych adresow na pulpit */}
+                    <Route path="*" element={<Navigate to="/" replace />} />
+
+                </Route>
+
+            </Routes>
+
+        </BrowserRouter>
     );
 }
-
-export default App;

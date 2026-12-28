@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Alert, Box, LinearProgress } from "@mui/material";
+import FiltrRoku from "../components/FiltrRoku";
+import {useEffect, useState} from "react";
+import {Alert, Box, LinearProgress} from "@mui/material";
 import ShowChartIcon from "@mui/icons-material/ShowChart";
 import SensorsIcon from "@mui/icons-material/Sensors";
 import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
@@ -8,11 +9,11 @@ import KartaStatystyczna from "../components/KartaStatystyczna";
 import WykresTemperatury from "../components/WykresTemperatury";
 import WykresWilgotnosci from "../components/WykresWilgotnosci";
 import TabelaPomiarow from "../components/TabelaPomiarow";
-import { pobierzPomiary } from "../api/pomiary";
-import { pobierzCzujniki } from "../api/czujniki";
-import { pobierzObiekty } from "../api/obiekty";
-import { pobierzStrefy } from "../api/strefy";
-import { pobierzPivot, pobierzAnalizeTypowObiektow } from "../api/analizy";
+import {pobierzPomiary} from "../api/pomiary";
+import {pobierzCzujniki} from "../api/czujniki";
+import {pobierzObiekty} from "../api/obiekty";
+import {pobierzStrefy} from "../api/strefy";
+import {pobierzAnalizeTypowObiektow, pobierzPivot} from "../api/analizy";
 
 const miesiace = [
     "Sty", "Lut", "Mar", "Kwi", "Maj", "Cze",
@@ -29,6 +30,15 @@ function naLiczbe(wartosc) {
 }
 
 export default function Pulpit() {
+    // przy zmianie roku poprzedni widok zostaje odlaczony
+    return (
+        <FiltrRoku>
+            {rok => <DanePulpitu key={rok} rok={rok}/>}
+        </FiltrRoku>
+    );
+}
+
+function DanePulpitu({rok}) {
     const [dane, ustawDane] = useState(null);
     const [blad, ustawBlad] = useState(false);
 
@@ -37,14 +47,17 @@ export default function Pulpit() {
 
         async function zaladuj() {
             try {
+                // dla wszystkich lat pomijamy parametr rok
+                const filtr = rok ? {rok: Number(rok)} : {};
+
                 // sortowanie odbywa sie w bazie przed pobraniem pieciu rekordow
                 const [wynik, czujniki, obiekty, strefy, pivot, analiza] = await Promise.all([
-                    pobierzPomiary({ strona: 1, limit: 5, sortowanie: "najnowsze" }),
+                    pobierzPomiary({...filtr, strona: 1, limit: 5, sortowanie: "najnowsze"}),
                     pobierzCzujniki(),
                     pobierzObiekty(),
                     pobierzStrefy(),
-                    pobierzPivot({ miara: "temperatura_powietrza" }),
-                    pobierzAnalizeTypowObiektow()
+                    pobierzPivot({...filtr, miara: "temperatura_powietrza"}),
+                    pobierzAnalizeTypowObiektow(filtr)
                 ]);
 
                 if (!aktywny) return;
@@ -79,14 +92,16 @@ export default function Pulpit() {
         }
 
         zaladuj();
-        return () => { aktywny = false; };
-    }, []);
+        return () => {
+            aktywny = false;
+        };
+    }, [rok]);
 
     if (blad) return <Alert severity="error">Nie udało się pobrać danych pulpitu.</Alert>;
-    if (!dane) return <LinearProgress />;
+    if (!dane) return <LinearProgress/>;
 
     return (
-        <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: "minmax(0, 1fr)" }}>
+        <Box sx={{display: "grid", gap: 3, gridTemplateColumns: "minmax(0, 1fr)"}}>
             {/* tytul jest juz na pasku wiec zaczynamy od kart */}
             <Box sx={{
                 display: "grid", gap: 2,
@@ -95,25 +110,28 @@ export default function Pulpit() {
                 }
             }}>
                 <KartaStatystyczna tytul="Liczba pomiarów" wartosc={dane.liczbaPomiarow}
-                    opis="Pomiary środowiskowe" ikona={<ShowChartIcon />} />
+                                   opis={rok ? "Pomiary w roku " + rok : "Wszystkie lata"} ikona={<ShowChartIcon/>}/>
                 <KartaStatystyczna tytul="Liczba czujników" wartosc={dane.liczbaCzujnikow}
-                    opis="Zarejestrowane czujniki" ikona={<SensorsIcon />} />
+                                   opis="Zarejestrowane czujniki" ikona={<SensorsIcon/>}/>
                 <KartaStatystyczna tytul="Liczba obiektów" wartosc={dane.liczbaObiektow}
-                    opis="Obiekty pomiarowe" ikona={<BusinessOutlinedIcon />} />
+                                   opis="Obiekty pomiarowe" ikona={<BusinessOutlinedIcon/>}/>
                 <KartaStatystyczna tytul="Liczba stref" wartosc={dane.liczbaStref}
-                    opis="Strefy uprawy" ikona={<LocationOnOutlinedIcon />} />
+                                   opis="Strefy uprawy" ikona={<LocationOnOutlinedIcon/>}/>
             </Box>
 
             {/* szerszy wykres temperatury i wezszy wykres wilgotnosci */}
-            <Box sx={{
-                display: "grid", gap: 2,
-                gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "minmax(0, 2fr) minmax(0, 1fr)" }
-            }}>
-                <WykresTemperatury dane={dane.temperatury} />
-                <WykresWilgotnosci dane={dane.wilgotnosci} />
-            </Box>
-
-            <TabelaPomiarow dane={dane.pomiary} />
+            {dane.liczbaPomiarow === 0 ? (
+                <Alert severity="info">Brak pomiarów w tym okresie.</Alert>
+            ) : (
+                <Box sx={{
+                    display: "grid", gap: 2,
+                    gridTemplateColumns: {xs: "minmax(0, 1fr)", lg: "minmax(0, 2fr) minmax(0, 1fr)"}
+                }}>
+                    <WykresTemperatury dane={dane.temperatury}/>
+                    <WykresWilgotnosci dane={dane.wilgotnosci}/>
+                </Box>
+            )}
+            <TabelaPomiarow dane={dane.pomiary} rok={rok}/>
         </Box>
     );
 }

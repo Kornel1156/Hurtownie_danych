@@ -18,7 +18,7 @@ function formatuj(wartosc) {
 }
 
 // kolejnosc wierszy ustala baza przed ograniczeniem wynikow
-export default function TabelaPomiarow({ dane = [], podglad = true }) {
+export default function TabelaPomiarow({ dane = [], podglad = true, rok = "" }) {
     return (
         <Card variant="outlined" sx={{ borderRadius: "4px" }}>
             {/* naglowek sekcji pojawia sie tylko na pulpicie */}
@@ -30,7 +30,7 @@ export default function TabelaPomiarow({ dane = [], podglad = true }) {
                     <Typography component="h2" sx={{ fontSize: 16, fontWeight: 600 }}>
                         Najnowsze pomiary
                     </Typography>
-                    <Button component={Link} to="/pomiary" variant="outlined" size="small"
+                    <Button component={Link} to={rok ? "/pomiary?rok=" + rok : "/pomiary"} variant="outlined" size="small"
                         sx={{ textTransform: "none", borderRadius: "4px" }}>
                         Zobacz wszystkie
                     </Button>

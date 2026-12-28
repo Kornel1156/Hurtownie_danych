@@ -1,4 +1,4 @@
-import { createTheme } from "@mui/material/styles";
+import {createTheme} from "@mui/material/styles";
 
 // tworzenie motywu aplikacji
 export function utworzMotyw(tryb = "light") {
@@ -23,8 +23,8 @@ export function utworzMotyw(tryb = "light") {
 
             // kolory tla aplikacji i komponentow
             background: {
-                default: ciemny ? "#191C2B" : "#F5F6F8",
-                paper: ciemny ? "#222636" : "#FFFFFF"
+                default: ciemny ? "#2B2D31" : "#F5F6F8",
+                paper: ciemny ? "#35373C" : "#FFFFFF"
             },
 
             // kolory tekstu
@@ -34,7 +34,7 @@ export function utworzMotyw(tryb = "light") {
             },
 
             // kolor obramowan
-            divider: ciemny ? "#363B4D" : "#DDE0E5",
+            divider: ciemny ? "#46484F" : "#DDE0E5",
 
             // kolorystyka menu bocznego
             panelBoczny: {
@@ -147,7 +147,7 @@ export function utworzMotyw(tryb = "light") {
                     head: {
                         fontWeight: 600,
                         backgroundColor: ciemny
-                            ? "#2D3142"
+                            ? "#3E4047"
                             : "#F5F6F8"
                     }
                 }

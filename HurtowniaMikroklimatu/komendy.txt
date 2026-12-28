@@ -8,13 +8,15 @@ source .venv/Scripts/activate
 2. Uruchamia istniejące, zatrzymane kontenery
 docker compose start
 
+
 KONIEC
 
-1. zatrzymanie i usuniecie kontenerow oraz sieci ale dane sa bezpieczne w volumes
-docker compose down
+1. zatrzymanie konteretow
+docker compose stop
 
 2. dezaktywacja srodowiska
 deactivate
+
 
 
 DOCKER

@@ -197,4 +197,3 @@ export default function Czujniki() {
         </Box>
     );
 }
-F

@@ -1,10 +1,10 @@
-import { createContext, useContext, useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { ThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { utworzMotyw } from "../motyw.js";
 
 // utworzenie wspolnego kontekstu motywu
-const KontekstMotywu = createContext(null);
+import { KontekstMotywu } from "./useMotyw.js";
 
 // komponent zarzadzajacy motywem aplikacji
 export function DostawcaMotywu({ children }) {
@@ -59,7 +59,3 @@ export function DostawcaMotywu({ children }) {
     );
 }
 
-// funkcja umozliwiajaca korzystanie z kontekstu
-export function useMotyw() {
-    return useContext(KontekstMotywu);
-}

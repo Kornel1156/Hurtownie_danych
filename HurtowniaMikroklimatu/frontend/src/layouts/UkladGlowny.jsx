@@ -16,7 +16,7 @@ import BarChart from "@mui/icons-material/BarChart";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import Menu from "@mui/icons-material/Menu";
-import { useMotyw } from "../contexts/KontekstMotywu";
+import { useMotyw } from "../contexts/useMotyw.js";
 
 const szerokoscMenu = 250;
 

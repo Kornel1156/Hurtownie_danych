@@ -42,84 +42,99 @@ export default function FiltryPomiarow({ slowniki, aktywne, zastosuj }) {
     // zmiany w formularzu czekaja na zatwierdzenie
     const [filtry, ustawFiltry] = useState(aktywne);
 
+    const [uwaga, ustawUwage] = useState("");
+
+    // kazde pole zalezy tylko od wyborow wyzej w hierarchii
+    function dostepna(nazwa, id, f) {
+        if (nazwa === "miesiac") return !f.kwartal || Math.ceil(Number(id) / 3) === Number(f.kwartal);
+        if (nazwa === "dzien") return Number(id) <= dniMiesiaca(f);
+
+        const pasuje = s => (!f.typ_obiektu || s.typ_obiektu === f.typ_obiektu)
+            && (!f.wojewodztwo || s.wojewodztwo === f.wojewodztwo);
+
+        if (nazwa === "wojewodztwo") {
+            return !f.typ_obiektu || strefy.some(s =>
+                s.typ_obiektu === f.typ_obiektu && s.wojewodztwo === id);
+        }
+        if (nazwa === "id_obiektu") {
+            return strefy.some(s => pasuje(s) && String(s.id_obiektu) === id);
+        }
+
+        const wObiekcie = s => pasuje(s) && (!f.id_obiektu || String(s.id_obiektu) === f.id_obiektu);
+        if (nazwa === "id_rosliny") {
+            return strefy.some(s => wObiekcie(s) && String(s.id_rosliny) === id);
+        }
+        if (nazwa === "id_strefy") {
+            return strefy.some(s => wObiekcie(s) && String(s.id_strefy) === id
+                && (!f.id_rosliny || String(s.id_rosliny) === f.id_rosliny));
+        }
+        return true;
+    }
+
     function zmien(event) {
         const { name, value } = event.target;
         const nowe = { ...filtry };
         if (value !== "") nowe[name] = value;
         else delete nowe[name];
 
-        // usun zalezne wybory po zmianie zakresu
-        if (name === "wojewodztwo" || name === "typ_obiektu") {
-            delete nowe.id_obiektu;
-            delete nowe.id_strefy;
+        // zachowaj kazdy wybor ktory nadal pasuje
+        const usuniete = [];
+        for (const [pole, opis] of [...polaCzasu, ...polaMiejsca]) {
+            if (nowe[pole] && !dostepna(pole, nowe[pole], nowe)) {
+                delete nowe[pole];
+                usuniete.push(opis);
+            }
         }
-        if (name === "id_obiektu" || name === "id_rosliny") delete nowe.id_strefy;
-        if (nowe.kwartal && Math.ceil(Number(nowe.miesiac) / 3) !== Number(nowe.kwartal)) {
-            delete nowe.miesiac;
-        }
-        if (Number(nowe.dzien) > dniMiesiaca(nowe)) delete nowe.dzien;
-
+        ustawUwage(usuniete.length ? "Wyczyszczono niedostępne filtry — " + usuniete.join(", ") : "");
         ustawFiltry(nowe);
     }
-
-    // pokaz tylko obiekty i strefy pasujace do wybranej lokalizacji
-    const dostepneObiekty = obiekty.filter(o =>
-        (!filtry.wojewodztwo || o.wojewodztwo === filtry.wojewodztwo) &&
-        (!filtry.typ_obiektu || o.typ_obiektu === filtry.typ_obiektu)
-    );
-    const dostepneStrefy = strefy.filter(s =>
-        dostepneObiekty.some(o => o.id_obiektu === s.id_obiektu) &&
-        (!filtry.id_obiektu || String(s.id_obiektu) === filtry.id_obiektu) &&
-        (!filtry.id_rosliny || String(s.id_rosliny) === filtry.id_rosliny)
-    );
-    const dostepneMiesiace = (czas.miesiace ?? []).filter(m =>
-        !filtry.kwartal || Math.ceil(m / 3) === Number(filtry.kwartal)
-    );
 
     // nazwy pol odpowiadaja parametrom endpointu pomiarow
     const polaCzasu = [
         ["rok", "Rok", opcje(czas.lata)],
         ["kwartal", "Kwartał", opcje(czas.kwartaly, k => ["I", "II", "III", "IV"][k - 1])],
-        ["miesiac", "Miesiąc", opcje(dostepneMiesiace, m => miesiace[m - 1])],
-        ["dzien", "Dzień miesiąca", opcje((czas.dni ?? []).filter(d => d <= dniMiesiaca(filtry)))],
+        ["miesiac", "Miesiąc", opcje(czas.miesiace, m => miesiace[m - 1])],
+        ["dzien", "Dzień miesiąca", opcje(czas.dni)],
         ["godzina", "Godzina", opcje(czas.godziny, h => String(h).padStart(2, "0") + ":00")],
         ["pora_dnia", "Pora dnia", opcje(czas.pory_dnia, p => p === "DZIEŃ" ? "Dzień" : "Noc")]
     ];
 
     const polaMiejsca = [
-        ["wojewodztwo", "Województwo", opcje(unikalne(obiekty.map(o => o.wojewodztwo)))],
         ["typ_obiektu", "Typ obiektu", opcje(unikalne(obiekty.map(o => o.typ_obiektu)), t => typy[t] ?? t)],
-        ["id_obiektu", "Obiekt", dostepneObiekty.map(o =>
+        ["wojewodztwo", "Województwo", opcje(unikalne(obiekty.map(o => o.wojewodztwo)))],
+        ["id_obiektu", "Obiekt", obiekty.map(o =>
             [String(o.id_obiektu), o.nazwa_kompleksu + " – " + o.miasto])],
         ["id_rosliny", "Roślina i odmiana", rosliny.map(r =>
             [String(r.id_rosliny), r.gatunek + " – " + r.odmiana])],
-        ["id_strefy", "Strefa", dostepneStrefy.map(s =>
+        ["id_strefy", "Strefa", strefy.map(s =>
             [String(s.id_strefy), s.numer_nawy + " – " + s.nazwa_kompleksu])],
         ["id_czujnika", "Czujnik", czujniki.map(c => [String(c.id_czujnika), c.kod_seryjny])]
     ];
 
     // sprawdz rowniez filtry wpisane recznie w adresie
     function bledne([nazwa, , lista]) {
-        return Boolean(filtry[nazwa]) && !lista.some(([id]) => id === filtry[nazwa]);
+        return Boolean(filtry[nazwa]) && (!lista.some(([id]) => id === filtry[nazwa])
+            || !dostepna(nazwa, filtry[nazwa], filtry));
     }
     const niepoprawne = [...polaCzasu, ...polaMiejsca].some(bledne);
-    const zmienione = JSON.stringify(filtry) !== JSON.stringify(aktywne);
+    const zmienione = [...polaCzasu, ...polaMiejsca].some(([n]) => filtry[n] !== aktywne[n]);
 
     function pole(definicja) {
         const [nazwa, etykieta, lista] = definicja;
         return (
             <TextField key={nazwa} name={nazwa} label={etykieta} select fullWidth
                 size="small" value={filtry[nazwa] ?? ""} onChange={zmien}
-                error={bledne(definicja)}
+                error={bledne(definicja)} sx={{ "& option:disabled": { color: "GrayText" } }}
                 slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}>
                 <option value="">Bez ograniczeń</option>
-                {bledne(definicja) && <option disabled value={filtry[nazwa]}>Niedostępne</option>}
-                {lista.map(([id, opis]) => <option key={id} value={id}>{opis}</option>)}
+                {filtry[nazwa] && !lista.some(([id]) => id === filtry[nazwa]) && <option disabled value={filtry[nazwa]}>Niedostępne</option>}
+                {lista.map(([id, opis]) => <option key={id} value={id} disabled={!dostepna(nazwa, id, filtry)}>{opis}</option>)}
             </TextField>
         );
     }
 
     function wyczysc() {
+        ustawUwage("");
         ustawFiltry({});
         zastosuj({});
     }
@@ -136,6 +151,7 @@ export default function FiltryPomiarow({ slowniki, aktywne, zastosuj }) {
                 Lokalizacja, roślina i czujnik
             </Typography>
             <Box sx={siatka}>{polaMiejsca.map(pole)}</Box>
+            {uwaga && <Alert severity="info">{uwaga}</Alert>}
             {niepoprawne && <Alert severity="warning">Popraw zaznaczone pola lub wyczyść filtry.</Alert>}
             <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
                 <Typography variant="body2" color="text.secondary" sx={{ mr: "auto" }}>

@@ -21,7 +21,7 @@ services:
 
     # sprawdzanie gotowosci bazy danych
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -33,7 +33,7 @@ services:
 
     # mapowanie portu backendu
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
 
     # udostepnienie lokalnego kodu w kontenerze
     volumes:
@@ -42,6 +42,8 @@ services:
     # konfiguracja polaczenia z baza danych
     environment:
       POSTGRES_HOST: postgres
+      METABASE_SECRET_KEY: ${METABASE_SECRET_KEY:?Ustaw METABASE_SECRET_KEY w .env}
+      METABASE_DASHBOARD_ID: "${METABASE_DASHBOARD_ID:-2}"
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -59,7 +61,7 @@ services:
 
     # mapowanie portu serwera vite
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
 
     # udostepnienie kodu z komputera w kontenerze
     volumes:
@@ -69,7 +71,45 @@ services:
     # konfiguracja adresu backendu
     environment:
       VITE_API_URL: http://localhost:5000/api
+      VITE_METABASE_DASHBOARD_ID: "${METABASE_DASHBOARD_ID:-2}"
 
-# deklaracja nazwanego wolumenu bazy danych
+  # ustawienia konta i dashboardy metabase
+  metabase-db:
+    image: postgres:18.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: metabase
+      POSTGRES_USER: metabase_app
+      POSTGRES_PASSWORD: ${METABASE_DB_PASSWORD:?Ustaw METABASE_DB_PASSWORD w .env}
+    volumes:
+      - metabase_data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U metabase_app -d metabase" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # panel analityczny dostepny lokalnie
+  metabase:
+    image: metabase/metabase:v0.65.12
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_HOST: metabase-db
+      MB_DB_PORT: "5432"
+      MB_DB_DBNAME: metabase
+      MB_DB_USER: metabase_app
+      MB_DB_PASS: ${METABASE_DB_PASSWORD:?Ustaw METABASE_DB_PASSWORD w .env}
+    depends_on:
+      metabase-db:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+# trwale dane hurtowni i ustawienia metabase
 volumes:
   postgres_data:
+  metabase_data:
+

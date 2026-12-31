@@ -1,14 +1,14 @@
-import {useEffect, useState} from "react";
-import {useSearchParams} from "react-router-dom";
-import {Alert, Box, Button, LinearProgress, Pagination, Typography} from "@mui/material";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Alert, Box, Button, LinearProgress, Pagination, Typography } from "@mui/material";
 import FiltryPomiarow from "../components/FiltryPomiarow";
 import TabelaPomiarow from "../components/TabelaPomiarow";
-import {pobierzCzas} from "../api/czas";
-import {pobierzObiekty} from "../api/obiekty";
-import {pobierzStrefy} from "../api/strefy";
-import {pobierzRosliny} from "../api/rosliny";
-import {pobierzCzujniki} from "../api/czujniki";
-import {pobierzPomiary} from "../api/pomiary";
+import { pobierzCzas } from "../api/czas";
+import { pobierzObiekty } from "../api/obiekty";
+import { pobierzStrefy } from "../api/strefy";
+import { pobierzRosliny } from "../api/rosliny";
+import { pobierzCzujniki } from "../api/czujniki";
+import { pobierzPomiary } from "../api/pomiary";
 
 const nazwy = [
     "rok", "kwartal", "miesiac", "dzien", "godzina", "pora_dnia",
@@ -26,13 +26,11 @@ export default function Pomiary() {
         Promise.all([
             pobierzCzas(), pobierzObiekty(), pobierzStrefy(), pobierzRosliny(), pobierzCzujniki()
         ]).then(([czas, obiekty, strefy, rosliny, czujniki]) => {
-            if (aktywny) ustawSlowniki({czas, obiekty, strefy, rosliny, czujniki});
+            if (aktywny) ustawSlowniki({ czas, obiekty, strefy, rosliny, czujniki });
         }).catch(() => {
             if (aktywny) ustawBlad(true);
         });
-        return () => {
-            aktywny = false;
-        };
+        return () => { aktywny = false; };
     }, []);
 
     // zachowaj rok przekazany z pulpitu i pozostale zatwierdzone filtry
@@ -46,11 +44,11 @@ export default function Pomiary() {
     const strona = Number.isSafeInteger(numer) && numer > 0 && numer <= 2147483647 ? numer : 1;
 
     function przejdz(nowa) {
-        ustawParametry({...aktywne, strona: String(nowa)});
+        ustawParametry({ ...aktywne, strona: String(nowa) });
     }
 
     return (
-        <Box sx={{display: "grid", gap: 2, gridTemplateColumns: "minmax(0, 1fr)"}}>
+        <Box sx={{ display: "grid", gap: 2, gridTemplateColumns: "minmax(0, 1fr)" }}>
             {blad && (
                 <Alert severity="warning" action={<Button onClick={() => ustawParametry({})}>Wyczyść</Button>}>
                     Nie udało się pobrać opcji filtrów. Odśwież stronę, aby spróbować ponownie.
@@ -58,45 +56,65 @@ export default function Pomiary() {
             )}
             {slowniki && (
                 <FiltryPomiarow key={klucz} slowniki={slowniki} aktywne={aktywne}
-                                zastosuj={filtry => ustawParametry(filtry)}/>
+                    zastosuj={filtry => ustawParametry(filtry)} />
             )}
 
-            {/* nowy klucz usuwa poprzednie wyniki na czas pobierania */}
-            <Wyniki key={klucz + ":" + strona} klucz={klucz} strona={strona} przejdz={przejdz}/>
+            {/* ten sam komponent zachowuje ostatnia odpowiedz */}
+            <Wyniki klucz={klucz} strona={strona} przejdz={przejdz} />
         </Box>
     );
 }
 
-function Wyniki({klucz, strona, przejdz}) {
-    const [wynik, ustawWynik] = useState(null);
-    const [blad, ustawBlad] = useState(false);
+function Wyniki({ klucz, strona, przejdz }) {
+    const [ostatni, ustawOstatni] = useState(null);
+    const [blad, ustawBlad] = useState(null);
+    const [proba, ustawProbe] = useState(0);
+    const zapytanie = JSON.stringify([klucz, strona, proba]);
 
     useEffect(() => {
         let aktywny = true;
         const filtry = Object.fromEntries(new URLSearchParams(klucz));
 
-        // baza filtruje wszystkie dane i zwraca maksymalnie dwadziescia piec wierszy
-        pobierzPomiary({...filtry, strona, limit: 25, sortowanie: "najnowsze"})
+        // starsze odpowiedzi pomijamy po zmianie filtrow
+        pobierzPomiary({ ...filtry, strona, limit: 25, sortowanie: "najnowsze" })
             .then(dane => {
-                if (aktywny) ustawWynik(dane);
+                if (aktywny) {
+                    ustawOstatni({ dane, strona, zapytanie });
+                    ustawBlad(null);
+                }
             })
             .catch(() => {
-                if (aktywny) ustawBlad(true);
+                if (aktywny) ustawBlad(zapytanie);
             });
+        return () => { aktywny = false; };
+    }, [klucz, strona, zapytanie]);
 
-        // starsza odpowiedz nie moze zastapic nowej
-        return () => {
-            aktywny = false;
-        };
-    }, [klucz, strona]);
+    const problem = blad === zapytanie;
+    const czeka = !problem && ostatni?.zapytanie !== zapytanie;
+    return (
+        <>
+            {czeka && <LinearProgress />}
+            {problem && (
+                <Alert severity="error" action={<Button onClick={() => ustawProbe(n => n + 1)}>Ponów</Button>}>
+                    Nie udało się pobrać pomiarów.
+                </Alert>
+            )}
+            {ostatni && (czeka || problem) && (
+                <Typography role="status" variant="body2" color="text.secondary">
+                    Poniżej widzisz poprzednie wyniki.
+                </Typography>
+            )}
+            {ostatni && <Lista wynik={ostatni.dane} strona={ostatni.strona}
+                blokada={czeka || problem} przejdz={przejdz} />}
+        </>
+    );
+}
 
-    if (blad) return <Alert severity="error">Nie udało się pobrać pomiarów. Sprawdź filtry lub połączenie z
-        API.</Alert>;
-    if (!wynik) return <LinearProgress/>;
+function Lista({ wynik, strona, blokada, przejdz }) {
     if (!wynik.liczba_rekordow) return <Alert severity="info">Brak pomiarów dla wybranych filtrów.</Alert>;
     if (strona > wynik.liczba_stron) {
         return (
-            <Alert severity="info" action={<Button onClick={() => przejdz(1)}>Pierwsza strona</Button>}>
+            <Alert severity="info" action={<Button disabled={blokada} onClick={() => przejdz(1)}>Pierwsza strona</Button>}>
                 Ta strona wyników nie istnieje.
             </Alert>
         );
@@ -108,10 +126,10 @@ function Wyniki({klucz, strona, przejdz}) {
                 Liczba pomiarów · {wynik.liczba_rekordow.toLocaleString("pl-PL")}
                 {" · "}Strona {strona} z {wynik.liczba_stron.toLocaleString("pl-PL")}
             </Typography>
-            <TabelaPomiarow dane={wynik.pomiary} podglad={false}/>
+            <TabelaPomiarow dane={wynik.pomiary} podglad={false} />
             {wynik.liczba_stron > 1 && (
-                <Pagination size="small" siblingCount={0} count={wynik.liczba_stron}
-                            page={strona} onChange={(_, nowa) => przejdz(nowa)}/>
+                <Pagination disabled={blokada} size="small" siblingCount={0} count={wynik.liczba_stron}
+                    page={strona} onChange={(_, nowa) => przejdz(nowa)} />
             )}
         </>
     );

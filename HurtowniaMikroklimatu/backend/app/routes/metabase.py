@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import os
 import time
 
@@ -18,12 +20,20 @@ def pobierz_token():
 
     klucz = os.getenv("METABASE_SECRET_KEY", "").strip()
     numer = os.getenv("METABASE_DASHBOARD_ID", "2")
+    # pobierz rzeczywisty numer pulpitu po instalacji
+    alias = numer
+    plik = Path("/stan/pulpit.json")
+    if plik.is_file():
+        stan = json.loads(plik.read_text())
+        if not stan.get("gotowe"):
+            return jsonify(blad="Trwa konfiguracja Metabase"), 503
+        numer = str(stan["pulpit"])
     if len(klucz) < 32 or not numer.isdecimal() or int(numer) < 1:
         return jsonify(blad="Sprawdź konfigurację Metabase w pliku .env"), 503
 
     # odrzuc zadanie dotyczace innego zasobu
     dane = request.get_json(silent=True)
-    if not isinstance(dane, dict) or dane.get("entityType") != "dashboard" or str(dane.get("entityId")) != numer:
+    if not isinstance(dane, dict) or dane.get("entityType") != "dashboard" or str(dane.get("entityId")) not in (alias, numer):
         return jsonify(blad="Niedostępny pulpit"), 403
 
     # podpisz dostep na dziesiec minut

@@ -13,7 +13,7 @@ services:
 
     # mapowanie portu bazy danych
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
     # trwale przechowywanie danych
     volumes:
@@ -22,11 +22,27 @@ services:
 
     # sprawdzanie gotowosci bazy danych
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  # bezpieczna inicjalizacja pustej hurtowni
+  etl:
+    build: ./etl
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      METABASE_READ_PASSWORD: ${METABASE_READ_PASSWORD:-}
+    volumes:
+      - ./database/init/baza.sql:/projekt/database/init/baza.sql:ro
+      - ./data/csv:/projekt/data/csv
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   # serwis backendu flask
   backend:
@@ -39,6 +55,7 @@ services:
     # udostepnienie lokalnego kodu w kontenerze
     volumes:
       - ./backend:/app
+      - bi_state:/stan:ro
 
     # konfiguracja polaczenia z baza danych
     environment:
@@ -53,6 +70,9 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+      etl:
+        condition: service_completed_successfully
 
   # serwis frontendu react
   frontend:
@@ -69,6 +89,12 @@ services:
       - ./frontend:/app
       - /app/node_modules
 
+    depends_on:
+      backend:
+        condition: service_started
+      ustaw-bi:
+        condition: service_completed_successfully
+
     # konfiguracja adresu backendu
     environment:
       VITE_API_URL: http://localhost:5000/api
@@ -84,11 +110,12 @@ services:
       POSTGRES_PASSWORD: ${METABASE_DB_PASSWORD:?Ustaw METABASE_DB_PASSWORD w .env}
     volumes:
       - metabase_data:/var/lib/postgresql
+      - ./prywatne:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U metabase_app -d metabase" ]
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U metabase_app -d metabase" ]
       interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 60
 
   # panel analityczny dostepny lokalnie
   metabase:
@@ -97,6 +124,8 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
+      MB_ENABLE_EMBEDDING_MODULAR: "true"
+      MB_EMBEDDING_SECRET_KEY: ${METABASE_SECRET_KEY:?Ustaw METABASE_SECRET_KEY}
       MB_DB_TYPE: postgres
       MB_DB_HOST: metabase-db
       MB_DB_PORT: "5432"
@@ -109,9 +138,27 @@ services:
       postgres:
         condition: service_healthy
 
+  # odtworzenie kart na nowej instalacji
+  ustaw-bi:
+    build: ./etl
+    command: [ "python", "-u", "etl/ustaw_bi.py" ]
+    depends_on:
+      etl:
+        condition: service_completed_successfully
+      metabase:
+        condition: service_started
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      METABASE_ADMIN_EMAIL: ${METABASE_ADMIN_EMAIL:-}
+      METABASE_ADMIN_PASSWORD: ${METABASE_ADMIN_PASSWORD:-}
+      METABASE_READ_PASSWORD: ${METABASE_READ_PASSWORD:-}
+    volumes:
+      - ./metabase:/projekt/metabase:ro
+      - bi_state:/stan
+
 # trwale dane hurtowni i ustawienia metabase
 volumes:
   postgres_data:
   metabase_data:
 
-
+  bi_state:

@@ -4,6 +4,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Environment variables
+.env
+
 # PyCharm
 .idea/
 
@@ -13,3 +16,12 @@ frontend/dist/
 
 # Generated data
 data/csv/*.csv
+.env.*
+!.env.example
+*.dump
+*.backup
+*.log
+.metabase-*.json
+
+data/csv/*.tmp
+prywatne/

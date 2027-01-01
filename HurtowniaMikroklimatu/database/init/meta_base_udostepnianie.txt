@@ -1,21 +1,8 @@
--- utworzenie uzytkownika dla metabase
-CREATE ROLE metabase_odczyt
-    WITH LOGIN PASSWORD 'twoje_nowe_haslo';
-
--- zezwolenie na polaczenie z hurtownia
-GRANT CONNECT ON DATABASE hurtownia_mikroklimatu
-TO metabase_odczyt;
-
--- dostep do schematu public
-GRANT USAGE ON SCHEMA public
-TO metabase_odczyt;
-
--- nadanie uprawnien do odczytu danych
-GRANT SELECT ON TABLE
-    CZAS,
-    CZUJNIK,
-    OBIEKT_POMIAROWY,
-    ROSLINA,
-    STREFA_UPRAWY,
-    POMIAR_SRODOWISKOWY
-TO metabase_odczyt;
+-- wykonaj w psql tylko przy recznym tworzeniu konta
+SELECT 'CREATE ROLE metabase_odczyt LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'metabase_odczyt')
+\gexec
+\password metabase_odczyt
+GRANT USAGE ON SCHEMA public TO metabase_odczyt;
+GRANT SELECT ON public.czas, public.czujnik, public.obiekt_pomiarowy,
+public.roslina, public.strefa_uprawy, public.pomiar_srodowiskowy TO metabase_odczyt;

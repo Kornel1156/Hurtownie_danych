@@ -1,216 +1,216 @@
-#POST http://localhost:5000/api/czujniki
-#Content-Type: application/json
-#
-#{
-#    "kod_seryjny": "SN-TEST-001",
-#    "model": "RAK3172",
-#    "producent": "RAKwireless",
-#    "typ_czujnika": "WIELOPARAMETROWY",
-#    "data_kalibracji": "2026-12-20"
-#}
+POST http://localhost:5000/api/czujniki
+Content-Type: application/json
 
-
-####
-#
-#PUT http://localhost:5000/api/czujniki/101
-#Content-Type: application/json
-#
-#{
-#    "kod_seryjny": "SN-TEST-001",
-#    "model": "RAK3172-T",
-#    "producent": "RAKwireless",
-#    "typ_czujnika": "WIELOPARAMETROWY",
-#    "data_kalibracji": "2026-12-20"
-#}
-
-
-####
-#
-#DELETE http://localhost:5000/api/czujniki/101
-#
-####
-#
-#DELETE http://localhost:5000/api/czujniki/1
-#
-####
-#
-#DELETE http://localhost:5000/api/czujniki/999
-
-
-####
-#
-#GET http://localhost:5000/api/obiekty
-#
-####
-#
-#GET http://localhost:5000/api/obiekty/1
-#
-####
-#
-#GET http://localhost:5000/api/obiekty/999
-
-###
-
-#GET http://localhost:5000/api/rosliny
-
-###
-
-#GET http://localhost:5000/api/strefy
-
-###
-#
-#GET http://localhost:5000/api/pomiary
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?strona=2&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?strona=1&limit=100
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?strona=0&limit=50
-
-
-#GET http://localhost:5000/api/pomiary?rok=2024&miesiac=8&typ_obiektu=GRUNT_ROLNY&pora_dnia=DZIE%C5%83&limit=10
-
-###
-#
-#GET http://localhost:5000/api/pomiary?rok=2025&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?typ_obiektu=SZKLARNIA&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?id_czujnika=1&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&typ_obiektu=SZKLARNIA&limit=10
-#
-####
-#
-#GET http://localhost:5000/api/pomiary?rok=abc
-
-###
-#
-#GET http://localhost:5000/api/analizy/typy-obiektow
-#
-####
-#
-#GET http://localhost:5000/api/analizy/typy-obiektow?rok=2024
-#
-####
-#
-#GET http://localhost:5000/api/analizy/typy-obiektow?rok=2025
-#
-####
-#
-#GET http://localhost:5000/api/analizy/typy-obiektow?rok=abc
-
-###
-#
-#GET http://localhost:5000/api/analizy/rollup
-#
-####
-#
-#GET http://localhost:5000/api/analizy/rollup?rok=2024
-#
-####
-#
-#GET http://localhost:5000/api/analizy/rollup?typ_obiektu=SZKLARNIA
-#
-####
-#
-#GET http://localhost:5000/api/analizy/rollup?rok=2025&typ_obiektu=GRUNT_ROLNY
-#
-####
-#
-#GET http://localhost:5000/api/analizy/rollup?typ_obiektu=TEST
+{
+  "kod_seryjny": "SN-TEST-001",
+  "model": "RAK3172",
+  "producent": "RAKwireless",
+  "typ_czujnika": "WIELOPARAMETROWY",
+  "data_kalibracji": "2026-12-20"
+}
 
 
 ###
 
-#GET http://localhost:5000/api/analizy/slice?gatunek=Pomidor
-#
-####
-#
-#GET http://localhost:5000/api/analizy/slice?gatunek=Ogórek
-#
-####
-#
-#GET http://localhost:5000/api/analizy/slice?gatunek=Sosna
-#
-####
-#
-#GET http://localhost:5000/api/analizy/slice?gatunek=Ziemniak
-#
-####
-#
-#GET http://localhost:5000/api/analizy/slice?gatunek=TEST
-#
-####
-#
-#GET http://localhost:5000/api/analizy/slice
+PUT http://localhost:5000/api/czujniki/101
+Content-Type: application/json
 
-#
-#
-####
-#
-#GET http://localhost:5000/api/analizy/dice?rok=2025&typ_obiektu=SZKLARNIA
-#
-####
-#
-#GET http://localhost:5000/api/analizy/dice?rok=2025&miesiac_od=6&miesiac_do=8&gatunek=Pomidor
-#
-####
-#
-#GET http://localhost:5000/api/analizy/dice?typ_obiektu=SZKLARNIA&temperatura_od=20&temperatura_do=30
-#
-####
-#
-#GET http://localhost:5000/api/analizy/dice?rok=2024&typ_obiektu=GRUNT_ROLNY&wojewodztwo=podkarpackie
-#
-####
-#
-#GET http://localhost:5000/api/analizy/dice?rok=abc
+{
+  "kod_seryjny": "SN-TEST-001",
+  "model": "RAK3172-T",
+  "producent": "RAKwireless",
+  "typ_czujnika": "WIELOPARAMETROWY",
+  "data_kalibracji": "2026-12-20"
+}
 
 
 ###
 
-#GET http://localhost:5000/api/analizy/pivot
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?rok=2025
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?rok=2024&miara=wilgotnosc_powietrza
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=co2
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=azot
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?miara=test
-#
-####
-#
-#GET http://localhost:5000/api/analizy/pivot?rok=abc
+DELETE http://localhost:5000/api/czujniki/101
+
+###
+
+DELETE http://localhost:5000/api/czujniki/1
+
+###
+
+DELETE http://localhost:5000/api/czujniki/999
+
+
+###
+
+GET http://localhost:5000/api/obiekty
+
+###
+
+GET http://localhost:5000/api/obiekty/1
+
+###
+
+GET http://localhost:5000/api/obiekty/999
+
+##
+
+GET http://localhost:5000/api/rosliny
+
+##
+
+GET http://localhost:5000/api/strefy
+
+##
+
+GET http://localhost:5000/api/pomiary
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=2&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=1&limit=100
+
+###
+
+GET http://localhost:5000/api/pomiary?strona=0&limit=50
+
+
+GET http://localhost:5000/api/pomiary?rok=2024&miesiac=8&typ_obiektu=GRUNT_ROLNY&pora_dnia=DZIE%C5%83&limit=10
+
+##
+
+GET http://localhost:5000/api/pomiary?rok=2025&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?typ_obiektu=SZKLARNIA&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?id_czujnika=1&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?rok=2025&miesiac=7&typ_obiektu=SZKLARNIA&limit=10
+
+###
+
+GET http://localhost:5000/api/pomiary?rok=abc
+
+##
+
+GET http://localhost:5000/api/analizy/typy-obiektow
+
+###
+
+GET http://localhost:5000/api/analizy/typy-obiektow?rok=2024
+
+###
+
+GET http://localhost:5000/api/analizy/typy-obiektow?rok=2025
+
+###
+
+GET http://localhost:5000/api/analizy/typy-obiektow?rok=abc
+
+##
+
+GET http://localhost:5000/api/analizy/rollup
+
+###
+
+GET http://localhost:5000/api/analizy/rollup?rok=2024
+
+###
+
+GET http://localhost:5000/api/analizy/rollup?typ_obiektu=SZKLARNIA
+
+###
+
+GET http://localhost:5000/api/analizy/rollup?rok=2025&typ_obiektu=GRUNT_ROLNY
+
+###
+
+GET http://localhost:5000/api/analizy/rollup?typ_obiektu=TEST
+
+
+##
+
+GET http://localhost:5000/api/analizy/slice?gatunek=Pomidor
+
+###
+
+GET http://localhost:5000/api/analizy/slice?gatunek=Ogórek
+
+###
+
+GET http://localhost:5000/api/analizy/slice?gatunek=Sosna
+
+###
+
+GET http://localhost:5000/api/analizy/slice?gatunek=Ziemniak
+
+###
+
+GET http://localhost:5000/api/analizy/slice?gatunek=TEST
+
+###
+
+GET http://localhost:5000/api/analizy/slice
+
+
+
+###
+
+GET http://localhost:5000/api/analizy/dice?rok=2025&typ_obiektu=SZKLARNIA
+
+###
+
+GET http://localhost:5000/api/analizy/dice?rok=2025&miesiac_od=6&miesiac_do=8&gatunek=Pomidor
+
+###
+
+GET http://localhost:5000/api/analizy/dice?typ_obiektu=SZKLARNIA&temperatura_od=20&temperatura_do=30
+
+###
+
+GET http://localhost:5000/api/analizy/dice?rok=2024&typ_obiektu=GRUNT_ROLNY&wojewodztwo=podkarpackie
+
+###
+
+GET http://localhost:5000/api/analizy/dice?rok=abc
+
+
+##
+
+GET http://localhost:5000/api/analizy/pivot
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?rok=2025
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?rok=2024&miara=wilgotnosc_powietrza
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=co2
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?rok=2025&miara=azot
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?miara=test
+
+###
+
+GET http://localhost:5000/api/analizy/pivot?rok=abc
 
 
 ###

@@ -1,0 +1,13 @@
+ID_OBIEKTU,NAZWA_KOMPLEKSU,MIASTO,WOJEWODZTWO,TYP_OBIEKTU
+1,PPUH Putek,Wrocław,dolnośląskie,OBSZAR_LESNY
+2,Gabinety Szczepaniec-Bobko Sp.j.,Kraków,małopolskie,OBSZAR_LESNY
+3,Stowarzyszenie Konstanty-Jargiło S.A.,Wrocław,dolnośląskie,GRUNT_ROLNY
+4,Kość Sp.j.,Rzeszów,podkarpackie,GRUNT_ROLNY
+5,Rembacz-Cholewka s.c.,Warszawa,mazowieckie,SZKLARNIA
+6,FPUH Bartłomiejczyk-Droździk Sp. z o.o.,Lublin,lubelskie,SZKLARNIA
+7,Gabinety Stanuch S.A.,Warszawa,mazowieckie,OBSZAR_LESNY
+8,Spółdzielnia Litwa i syn s.c.,Poznań,wielkopolskie,SZKLARNIA
+9,Stowarzyszenie Marchlewicz,Wrocław,dolnośląskie,OBSZAR_LESNY
+10,FPUH Boguś-Mazik s.c.,Lublin,lubelskie,SZKLARNIA
+11,Kocurek S.A.,Kraków,małopolskie,GRUNT_ROLNY
+12,Frączkiewicz Sp.k.,Lublin,lubelskie,GRUNT_ROLNY

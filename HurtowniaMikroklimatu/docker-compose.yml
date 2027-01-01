@@ -18,6 +18,7 @@ services:
     # trwale przechowywanie danych
     volumes:
       - postgres_data:/var/lib/postgresql
+      - ./database/init/baza.sql:/docker-entrypoint-initdb.d/01-baza.sql:ro
 
     # sprawdzanie gotowosci bazy danych
     healthcheck:
@@ -112,4 +113,5 @@ services:
 volumes:
   postgres_data:
   metabase_data:
+
 
